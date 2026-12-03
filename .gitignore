@@ -1,6 +1,9 @@
 *.parquet
 *.json
 *.zip
+*.csv
 __pycache__/
 *.pyc
 .env
+*.pem
+*.key
