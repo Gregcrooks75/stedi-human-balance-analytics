@@ -28,8 +28,28 @@ result = steps.alias("s").join(
     "left_semi"
 )
 
-result.write.mode("overwrite").parquet(
-    "s3://stedi-human-balance-2026-lab/step_trainer_trusted/"
+from awsglue.dynamicframe import DynamicFrame
+
+output_frame = DynamicFrame.fromDF(
+    result,
+    glueContext,
+    "step_trainer_trusted_output"
 )
+
+sink = glueContext.getSink(
+    path="s3://stedi-human-balance-2026-lab/step_trainer_trusted/",
+    connection_type="s3",
+    updateBehavior="UPDATE_IN_DATABASE",
+    partitionKeys=[],
+    enableUpdateCatalog=True
+)
+
+sink.setCatalogInfo(
+    catalogDatabase="stedi",
+    catalogTableName="step_trainer_trusted"
+)
+
+sink.setFormat("glueparquet", compression="snappy")
+sink.writeFrame(output_frame)
 
 job.commit()

@@ -34,8 +34,28 @@ trusted = accelerometer.alias("a").join(
 )
 
 # Write trusted accelerometer records
-trusted.write.mode("overwrite").parquet(
-    "s3://stedi-human-balance-2026-lab/accelerometer_trusted/"
+from awsglue.dynamicframe import DynamicFrame
+
+output_frame = DynamicFrame.fromDF(
+    trusted,
+    glueContext,
+    "accelerometer_trusted_output"
 )
+
+sink = glueContext.getSink(
+    path="s3://stedi-human-balance-2026-lab/accelerometer_trusted/",
+    connection_type="s3",
+    updateBehavior="UPDATE_IN_DATABASE",
+    partitionKeys=[],
+    enableUpdateCatalog=True
+)
+
+sink.setCatalogInfo(
+    catalogDatabase="stedi",
+    catalogTableName="accelerometer_trusted"
+)
+
+sink.setFormat("glueparquet", compression="snappy")
+sink.writeFrame(output_frame)
 
 job.commit()
